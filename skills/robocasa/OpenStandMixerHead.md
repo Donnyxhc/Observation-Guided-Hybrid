@@ -1,8 +1,8 @@
 # OpenStandMixerHead
 
 ## Judging
-- Open = the head tipped right back to its upper stop (most kinds about upright); the episode
-  ends there. Pushed far enough (mostly past about 60 degrees) it goes on by itself; short of
+- Check that the head reaches its upper stop (most kinds about upright). Pushed far enough
+  (mostly past about 60 degrees) it goes on by itself; short of
   that, it falls shut when the hand leaves it (prior tool; falls: 7 eps).
 - Hinge along the robot's forward axis; the free end points left (s = +1), in a few kinds right
   (s = -1): see which in the pictures. A cabinet low over the head or a machine at its free end
@@ -54,8 +54,8 @@ and feat safety/review rules take precedence over historical recovery advice.
 4. Over: `robot.goto((P_x, P_y + 0.07s, top + 0.10), pitch=0, yaw=-70*s, roll=180)`; down slowly:
    `robot.goto((P_x, P_y + 0.05s, P_z), speed=0.08)` (scripted: 20 eps).
 5. `p = robot.push_arc(H, 95*s, axis='x', push=(0, -s, 0), press=0.05, tilt=35)`: it goes in to
-   the face, presses, turns the hand with the head and fits the hinge; it opens and the episode
-   ends (scripted: 17 of 20 eps). Do not push by hand with `goto(by=)` (10 eps: 1 opened).
+   the face, presses and turns the hand with the head. Inspect the head angle and whether it
+   stays open. Do not push by hand with `goto(by=)` (10 eps: 1 opened).
 6. p.stop 'no touch': nothing within 12 cm, P is off: look, measure the end face again, steps 4-5
    (untested). 'slid', 'jammed' or 'stalled' under 60: the head fell back; 200+ steps left: back
    up 5 cm along +s y, steps 4-5 (1 ep: at 56 degrees when the steps ran out).

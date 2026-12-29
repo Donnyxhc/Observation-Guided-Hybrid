@@ -1,11 +1,10 @@
 # TurnOnElectricKettle
 ## Judging
-- Done the moment the power switch is pressed right down to its stop; it stays on. The hand may
-  stay on it.
+- Press the power switch to its stop and check its visible position after the press.
 - The travel is tiny: a slide switch moves a few mm to a few cm straight down; a hinged lever tips
   its outer end down a little. Press it all the way, to its stop.
-- The lid's release button only opens the lid. Still running after a press: the switch is short
-  of its stop, or the hand pressed beside it.
+- The lid's release button only opens the lid. If the power switch has not visibly moved to its
+  stop, recheck the press point.
 
 ## Feat first-attempt flow
 
@@ -51,7 +50,7 @@ and feat safety/review rules take precedence over historical recovery advice.
 4. Press with the gripper closed (grip='close'), pitch 45, that yaw, roll 0 (10 eps):
    - pre-pose 12 cm from s back along the yaw line, 6-10 cm above its top (22-41 steps);
    - then the grasp point above the switch's middle, 3.5 cm above its top (15-22 steps);
-   - then straight down to 3.5 cm below its top: success fired within 5-12 steps.
+   - then straight down to 3.5 cm below its top. Inspect the switch position after the press.
 5. Step 4's second move often stopped "short of target" ~2 cm back along the yaw line, the hand
    touching the body (5 eps). At the yaw toward the centre that is fine: go straight down from
    where it stopped to 3.5 cm below the switch's top; success in all 5.

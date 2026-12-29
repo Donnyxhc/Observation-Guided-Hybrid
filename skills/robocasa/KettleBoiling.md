@@ -21,7 +21,7 @@ Do not switch a door/fixture to native arc merely because its fingers closed or 
 
 1. Localize kettle/handle, the intended burner and its actual knob. Identify the burner-to-knob mapping before a rotary operation; avoid mistaking clock/oven dials for burner knobs.
 2. Goto a measured pre-turn with fingers aligned to the knob axis; `robot.run_vla('turn on the stove burner', operation='arc')`. Inspect which burner lit. The short instruction must identify the intended burner when several are candidates.
-3. Align to a graspable kettle handle; `robot.run_vla('pick up the kettle', operation='pick')`. Verify contact/identity, VLA extraction, then carry upright using goto/drive.
+3. Align to a graspable kettle handle and call `robot.run_vla('pick up the kettle', operation='pick')`. Check in fresh views that the intended kettle moved with the hand and cleared its support during VLA extraction. Then carry it upright using goto/drive.
 4. Remeasure the lit burner's centre and align the kettle footprint above it; `robot.run_vla('place the kettle on the burner', operation='place')`. Inspect support and actual burner state, then withdraw without dragging the kettle.
 
 ## Native geometric fallback and historical evidence

@@ -60,7 +60,8 @@ and feat safety/review rules take precedence over historical recovery advice.
    `if m.ok:` kept the pan in the hand, 1 ep).
 4. Sponge: pitch 90, yaw = its `.grip_yaw`, 1-3 cm below its top; let go over bare basin floor (5
    eps), 8 cm or more in front of the spout (prior tool). Look: both flat, below the rim (8 eps).
-   Still running with the stream on: take the hand away with `robot.home()` (1 ep).
+   Check hand clearance from both items. If the hand is still near them and the path is clear,
+   withdraw with `robot.home()`.
 ### Historical native parameters
 - Grasp-push that finished here: gripper 0.5, pitch 25-40, yaw 0, roll 0, in level from 10 cm in
   front, grasp point 1.2-1.7 cm below the top; close (holding 0.7-1.8 cm); push with

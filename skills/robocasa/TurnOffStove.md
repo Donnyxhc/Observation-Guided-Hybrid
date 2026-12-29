@@ -1,7 +1,7 @@
 # TurnOffStove
 ## Judging
-- Only the named burner's knob counts. Done the moment it is turned back to about off, even with
-  the fingers on it; other knobs and the pot on the stove do not matter.
+- Check the named burner's knob against its visible off marking, and look for the flame or glow
+  to go out.
 - Only that burner is on, its knob well away from off. Its bar is the only burner bar turned away
   from its "0" mark; its burner shows a flame or glows red (2 eps).
 - Knobs left to right: FL, RL, [centre], RR, FR (prior tool). The oven's two numbered dials are not
@@ -54,14 +54,14 @@ and feat safety/review rules take precedence over historical recovery advice.
 4. Pre-pose 6-13 cm in front of the knob at its height, pitch 0-15, yaw 0, roll -θ, grip='open';
    straight in to the bar's front face (to_world on it); `robot.gripper('close')` (12 eps).
 5. Turn: `robot.goto(knob_xyz, roll=-θ + 60)`, then on toward 0, at most 60 degrees per move;
-   success fired on moves to roll -15 to +20 (9 eps). NOT executed: a smaller step, or pitch 35
+   check the pointer against the off marking after each move. NOT executed: a smaller step, or pitch 35
    for the last move (1 ep; the prior tool halved its step).
 6. Swap the fingers (2 eps) if roll -θ is NOT reachable or a turn is BLOCKED, or short with a joint
    at its end: open, back 7 cm, re-read θ, grasp the same bar at roll 180 - θ, turn + toward 180;
-   success fired at 90-180. Three grasps near -θ failed (1 ep). Knob on the base's left, θ 150 or
+   inspect the pointer after each turn. Three grasps near -θ failed (1 ep). Knob on the base's left, θ 150 or
    more (-θ stuck in 2 of 4 eps): grasp at -θ - 180, from roll -90 by - steps up to 90 (prior tool).
 7. Top-surface knobs: from 11-18 cm above, pitch 90 at yaw = the bar's direction, down onto it,
-   close, then lower the yaw (clockwise from above) in 1-2 moves; done at yaw 0 to -15 (4 eps).
+   close, then lower the yaw (clockwise from above) in 1-2 moves and check the pointer.
 8. Back-panel knobs: the base 0.73-0.77 m behind the knob and 0.29-0.39 m to its side; pitch 0,
    roll -θ, close, turn + roll up to 65 degrees per move (2 eps).
 ### Historical native parameters

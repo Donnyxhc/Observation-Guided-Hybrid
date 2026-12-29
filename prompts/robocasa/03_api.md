@@ -103,8 +103,8 @@ arguments; nothing happened), `NotExecuted` (a motion that cannot be done; nothi
 in code when you have a plan B, or check a doubtful pose first with `dry_run=True`, which reports
 instead of raising.
 
-Xiaomi result: `.stop`, `.steps`, `.success` (native full-task success only), `.ok` (same),
-`.instruction`, `.operation`, `.target`, `.monitor`, `.gripper_phase`, `.cache_reset`, `.error`, `.notes`, `.steps_left`.
+Xiaomi result: `.stop`, `.steps`, `.instruction`, `.operation`, `.target`, `.monitor`,
+`.gripper_phase`, `.cache_reset`, `.error`, `.notes`, `.steps_left`.
 `.gripper_phase` reports stage/proprioceptive scheduling data, not object truth or proof of a hold.
 `.monitor` contains event_type/ok/result (verdict/reason/evidence/confidence), usage, latency,
 and artifact_dir; it is a visual estimate, not ground truth. No grasp_contact field.

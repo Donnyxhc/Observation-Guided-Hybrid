@@ -25,6 +25,7 @@ from __future__ import annotations
 import copy
 import json
 import random
+import re
 import ssl
 import time
 from dataclasses import dataclass, field
@@ -42,6 +43,7 @@ RETRY_PAUSE = (2.0, 2.0, 60.0)
 BILLING_PAUSE = (4.0, 1.5, 60.0)
 BILLING_WAIT = 900.0
 TRANSIENT = {0, 408, 409, 425}
+TOO_LONG = re.compile(r"context[ _-]?(length|window|limit)|prompt is too long|too many tokens", re.I)
 
 
 class GatewayError(Exception):
@@ -49,7 +51,7 @@ class GatewayError(Exception):
 
     def __init__(self, message: str, kind: str, status: int | None = None):
         super().__init__(message)
-        self.kind = kind  # "refused", "failing", "time" or "stopped"
+        self.kind = kind  # "refused", "context", "failing", "time" or "stopped"
         self.status = status
 
 
@@ -108,10 +110,10 @@ class Gateway:
         return {"model": self.model, "reasoning_effort": self.reasoning_effort, "max_tokens": self.max_tokens,
                 "tool_choice": "auto", "request_timeout_s": self.request_timeout_s, "stream": self.stream}
 
-    def body(self, messages: list[dict], tools: list[dict]) -> dict[str, Any]:
+    def body(self, messages: list[dict], tools: list[dict], tool_choice: str = "auto") -> dict[str, Any]:
         body: dict[str, Any] = {"model": self.model, "messages": messages}
         if tools:
-            body.update(tools=tools, tool_choice="auto")
+            body.update(tools=tools, tool_choice=tool_choice)
         if self.max_tokens:
             body[self._token_limit_parameter] = self.max_tokens
         if self.reasoning_effort:
@@ -121,12 +123,12 @@ class Gateway:
         return body
 
     def ask(self, messages: list[dict], tools: list[dict], *, deadline: float,
-            stop: Callable[[], bool] = lambda: False) -> Reply:
+            stop: Callable[[], bool] = lambda: False, tool_choice: str = "auto") -> Reply:
         """One reply.  ``deadline`` is a ``time.monotonic()`` instant; ``stop`` is polled while waiting.
 
         Raises :class:`GatewayError` when the request cannot succeed (or time / retries ran out).
         """
-        payload = json.dumps(self.body(messages, tools), ensure_ascii=False).encode("utf-8")
+        payload = json.dumps(self.body(messages, tools, tool_choice), ensure_ascii=False).encode("utf-8")
         failures = 0
         limited = 0
         broke = 0
@@ -173,7 +175,7 @@ class Gateway:
                     and "max_completion_tokens" in (problem or "").lower()
                     and "unsupported" in (problem or "").lower()):
                 self._token_limit_parameter = "max_completion_tokens"
-                payload = json.dumps(self.body(messages, tools), ensure_ascii=False).encode("utf-8")
+                payload = json.dumps(self.body(messages, tools, tool_choice), ensure_ascii=False).encode("utf-8")
                 continue
             if status == 429:
                 limited += 1
@@ -192,6 +194,9 @@ class Gateway:
                                        status)
                 pause = _pause(RETRY_PAUSE, failures)
             else:
+                if status in (400, 413) and TOO_LONG.search(problem or ""):
+                    raise GatewayError(f"the gateway refused a request beyond the context window: {status} {problem}",
+                                       "context", status)
                 raise GatewayError(f"the gateway refused the request: {status} {problem}", "refused", status)
             t_pause = time.monotonic()
             self._sleep(min(pause, max(0.0, deadline - time.monotonic() - 1.0)), stop)
@@ -423,7 +428,7 @@ class AnthropicGateway(Gateway):
     def _out_of_credit(problem: str | None) -> bool:
         return _claude_out_of_credit(problem)
 
-    def body(self, messages: list[dict], tools: list[dict]) -> dict[str, Any]:
+    def body(self, messages: list[dict], tools: list[dict], tool_choice: str = "auto") -> dict[str, Any]:
         system, turns = to_anthropic(messages)
         body: dict[str, Any] = {"model": self.model, "max_tokens": self.max_tokens or 8192, "system": system,
                                 "messages": turns, "thinking": {"type": "adaptive", "display": self.display},
@@ -431,7 +436,7 @@ class AnthropicGateway(Gateway):
         if tools:
             body["tools"] = [{"name": t["function"]["name"], "description": t["function"].get("description", ""),
                               "input_schema": t["function"]["parameters"]} for t in tools]
-            body["tool_choice"] = {"type": "auto"}
+            body["tool_choice"] = {"type": tool_choice}
         if self.reasoning_effort:
             body["output_config"] = {"effort": self.reasoning_effort}
         return body

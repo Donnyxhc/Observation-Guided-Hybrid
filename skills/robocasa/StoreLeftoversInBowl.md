@@ -2,7 +2,7 @@
 
 ## Judging
 - Done when the foods are in the bowl and the bowl stands on a shelf of the fridge's main part
-  (not a drawer, not the freezer); it fired as the hand left the bowl (11 eps).
+  (not a drawer, not the freezer). Inspect that the bowl stays supported as the hand withdraws.
 
 ## Feat first-attempt flow
 

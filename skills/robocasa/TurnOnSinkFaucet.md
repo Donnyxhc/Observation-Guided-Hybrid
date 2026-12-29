@@ -2,7 +2,7 @@
 ## Judging
 - On = the lever stick tipped well over to the robot's RIGHT, near its stop, in every sink seen;
   its fore-aft tilt is the temperature and does not count. It stays where a push leaves it.
-  Success fired during a push or the open right after (3 eps).
+  Check for the visible stream under the outlet after moving the lever.
 
 ## Feat first-attempt flow
 

@@ -25,7 +25,7 @@ import numpy as np
 
 from .. import __version__
 from ..kernel.host import Kernel
-from . import card as cards
+from . import card as cards, compaction
 from .conversation import Conversation
 from .llm import AnthropicGateway, Gateway, GatewayError
 from .records import Records
@@ -48,9 +48,8 @@ TOOLS = [
             "required": ["code"]}}},
     {"type": "function", "function": {
         "name": "finish",
-        "description": ("End the episode now; the scene is judged as it is. The episode ends by itself the moment "
-                        "the task is complete, so only call this when nothing you can still do would raise the "
-                        "score."),
+        "description": ("End the episode now; the scene is judged as it is. Call this when the remaining budget "
+                        "cannot cover another attempt or there is no useful action left."),
         "parameters": {"type": "object", "properties": {
             "status": {"type": "string", "enum": ["no_budget", "stuck", "keep_partial"],
                        "description": ("no_budget: what is left cannot cover another attempt; stuck: no way "
@@ -59,8 +58,8 @@ TOOLS = [
             "required": ["status", "summary"]}}},
 ]
 
-NUDGE = ("The episode is still running, so the task is not complete yet (it ends by itself the moment it is). "
-         "Continue with the python tool; call finish only if nothing you can still do would raise the score.")
+NUDGE = ("Use the python tool to inspect, measure, or act. Call finish only when the remaining "
+         "budget cannot cover another attempt or there is no useful action left.")
 
 
 @dataclass
@@ -71,7 +70,7 @@ class Settings:
     api_key_file: str = "~/.config/hexashell/api-key"
     #: a private CA for the gateway's certificate (empty: the usual ones)
     ca_file: str = ""
-    model: str = "gpt-6-astra"
+    model: str = "gpt-6.3-astra"
     reasoning_effort: str = "high"
     #: Anthropic only: what the thinking blocks show ("summarized" or "omitted")
     thinking_display: str = "summarized"
@@ -83,10 +82,14 @@ class Settings:
     nudges: int = 3
     #: the picture window (runtime/conversation.py): at most images_max pictures and images_bytes_max bytes of
     #: data URIs (as sent) per request; beyond either the oldest go, down to images_low and 70% of the bytes
-    images_max: int = 90
-    images_low: int = 60
+    images_max: int = 30
+    images_low: int = 20
     images_bytes_max: int = 10_000_000
     jpeg_quality: int = 90
+    #: model context window in tokens, counting the request and reply together; 0 disables compaction
+    context_window: int = 262_144
+    #: compact at this estimated token count; 0 uses 90% of context_window
+    compact_limit: int = 0
     cell_cpu_s: float = 120.0
     cell_idle_s: float = 150.0
     cell_total_s: float = 1800.0
@@ -101,7 +104,7 @@ class Settings:
     #: only for a self-hosted Qwen on vLLM (api openai): send each reply's reasoning back with it in the
     #: history (a "reasoning" key, which vLLM hands to the chat template as reasoning_content), as a model
     #: trained on whole conversations with their thinking expects.  Off by default; keep it off for
-    #: gpt-6-astra and other hosted models (only short reasoning titles, unused; a gateway may refuse the key).
+    #: gpt-6.3-astra and other hosted models (only short reasoning titles, unused; a gateway may refuse the key).
     history_reasoning: bool = False
     #: motion speed profile (motion/ik.py SPEEDS): "v1" every action at the end limits, as in R0
     motion: str = "v1"
@@ -169,6 +172,11 @@ class Episode:
         self.finish: dict[str, str] | None = None
         self.errors: list[str] = []
         self.used: dict[str, Any] = {}
+        self.compact_at = 0
+        self.compactions = 0
+        self._compacted_turn = 0
+        self._counted: int | None = None
+        self._counted_wire_tokens: int | None = None
 
     # -- the whole episode -----------------------------------------------------------------------
     def run(self) -> None:
@@ -222,9 +230,12 @@ class Episode:
         pictures = [self._keep(self.conv.picture(image, f"{cam} at the start", pinned=True, kind=f"start_{cam}"))
                     for cam, image in session.start_pictures()]
         self.conv.user(text, pictures)
+        self.conv.head = len(self.conv.messages)
+        self.compact_at = (0 if s.script else
+                           compaction.compact_at(s.context_window, s.max_tokens, s.compact_limit))
         self.rec.write_text("prompt.md", self.conv.messages[0]["content"] + "\n\n" + text)
         self.rec.event({"kind": "start", "settings": self._settings_record(), "card": self.used,
-                        "perception": session.perception})
+                        "perception": session.perception, "compact_at": self.compact_at})
 
     def _gateway_event(self, event: dict) -> None:
         self.rec.event(event)
@@ -249,13 +260,22 @@ class Episode:
             if dropped:
                 self.rec.event({"kind": "pictures_dropped", "numbers": dropped, "total": self.conv.dropped,
                                 "thinking_cleared": self.conv.thinking_cleared})
+            if self._compaction_due():
+                if not self._compact("context_limit"):
+                    return
+                continue
+            request = self.conv.wire()
             try:
-                reply = self.gateway.ask(self.conv.wire(), self.tools, deadline=self.deadline,
+                reply = self.gateway.ask(request, self.tools, deadline=self.deadline,
                                          stop=lambda: self.session.over)
             except GatewayError as exc:
+                if exc.kind == "context" and self._can_compact():
+                    if self._compact("context_refused"):
+                        continue
+                    return
                 self.end = {"time": "time_limit", "stopped": "episode_over"}.get(exc.kind, "gateway_error")
                 pending = getattr(self, "_pending_request_failure", None)
-                if exc.kind in ("refused", "failing") or (exc.kind == "time" and pending):
+                if exc.kind in ("refused", "context", "failing") or (exc.kind == "time" and pending):
                     failure = dict(pending or {}, kind="service_request_failed", service="planner",
                                    phase="request", error=str(exc))
                     record_failure(self.rec, self.errors, failure)
@@ -266,6 +286,7 @@ class Episode:
             calls = [self._normalise(c, i) for i, c in enumerate(reply.calls)]
             self.conv.assistant(reply.text, calls, reply.raw_message.get("_blocks"),
                                 reply.reasoning if self.s.history_reasoning and self.s.api == "openai" else None)
+            self._count(reply)
             self.rec.event({"kind": "reply", "turn": self.turns, "text": reply.text,
                             "reasoning": reply.reasoning, "calls": [c["function"]["name"] for c in calls],
                             "finish_reason": reply.finish_reason, "usage": reply.usage,
@@ -324,6 +345,123 @@ class Episode:
             self.rec.event({"kind": "finish", **self.finish})
             return self.session.finished_text()
         return f"There is no tool named {name!r}; use python or finish."
+
+    # -- context compaction ----------------------------------------------------------------------
+    def _count(self, reply) -> None:
+        """Use gateway usage for the last request and estimate any conversation changes since it."""
+        usage = reply.usage
+        if not usage.get("prompt"):
+            self._counted = None
+            self._counted_wire_tokens = None
+            return
+        back = usage.get("completion", 0)
+        if self.s.api == "openai" and not self.s.history_reasoning:
+            back -= usage.get("reasoning", 0)
+        self._counted = usage["prompt"] + max(0, back)
+        self._counted_wire_tokens = compaction.conversation_tokens(self.conv.wire(), self.tools)
+
+    def _context_tokens(self) -> int:
+        current = compaction.conversation_tokens(self.conv.wire(), self.tools)
+        if self._counted is None or self._counted_wire_tokens is None:
+            return current
+        return max(0, self._counted + current - self._counted_wire_tokens)
+
+    def _can_compact(self) -> bool:
+        return getattr(self, "compact_at", 0) > 0 and self.turns > getattr(self, "_compacted_turn", 0)
+
+    def _compaction_due(self) -> bool:
+        return self._can_compact() and self._context_tokens() >= self.compact_at
+
+    def _compact(self, reason: str) -> bool:
+        """Summarize the conversation while retaining the system prompt, task card, and live robot state."""
+        conv, settings = self.conv, self.s
+        number = self.compactions + 1
+        started = time.monotonic()
+        before = self._context_tokens()
+        if reason == "context_refused":
+            before = max(before, settings.context_window - settings.max_tokens)
+        old_size = len(conv.messages)
+        self.rec.write_json(f"transcript_before_compaction_{number}.json", conv.for_record())
+        request, left_out = conv.wire(), 0
+        room = settings.context_window - settings.max_tokens - compaction.HEADROOM
+        if before > room:
+            request, left_out = compaction.without_oldest(request, conv.head, before - room)
+        summary, problem, usage, attempts = "", None, {}, 0
+        while True:
+            attempts += 1
+            try:
+                reply = self.gateway.ask(compaction.summary_request(request), self.tools,
+                                         deadline=self.deadline, stop=lambda: self.session.over,
+                                         tool_choice="none")
+            except GatewayError as exc:
+                if exc.kind in ("time", "stopped"):
+                    self.end = "time_limit" if exc.kind == "time" else "episode_over"
+                    self.rec.event({"kind": "compaction", "number": number, "reason": reason,
+                                    "mode": "interrupted", "turn": self.turns, "problem": str(exc),
+                                    "attempts": attempts, "seconds": round(time.monotonic() - started, 2)})
+                    return False
+                if exc.kind == "context" and attempts < compaction.SUMMARY_ATTEMPTS:
+                    request, removed = compaction.without_oldest(request, conv.head,
+                                                                 settings.context_window // 20)
+                    if removed:
+                        left_out += removed
+                        continue
+                problem = str(exc)
+                break
+            usage = reply.usage
+            for key in self.tokens:
+                self.tokens[key] += usage.get(key, 0)
+            summary = compaction.summary_text(reply.text)
+            if not summary:
+                problem = (f"the reply had no text (finish_reason {reply.finish_reason}, "
+                           f"{len(reply.calls)} tool calls)")
+            break
+
+        head = conv.messages[:conv.head]
+        groups = compaction.replies(conv.messages, conv.head)
+        if summary:
+            note = self._compaction_note(number, "the conversation before it was replaced by the summary above.")
+            messages = head + [{"role": "user", "content": f"{compaction.SUMMARY_PREFIX}\n{summary}\n\n{note}"}]
+            mode = "summary"
+        else:
+            kept, gone = compaction.newest_replies(conv.messages, conv.head, compaction.RETAINED_TOKENS)
+            if gone:
+                carried = [message for message in conv.messages[conv.head:groups[0][0]]
+                           if compaction.is_summary(message)]
+                first = self.turns - len(groups) + 1
+                what = (f"no summary could be made, so {_replies(first, first + gone - 1)} "
+                        f"{'was' if gone == 1 else 'were'} left out with {'its' if gone == 1 else 'their'} cell "
+                        f"outputs and pictures; {_replies(first + gone, self.turns)} "
+                        f"{'follows' if first + gone == self.turns else 'follow'}.")
+                messages = head + carried + [{"role": "user", "content": self._compaction_note(number, what)}] + kept
+                mode = "fallback"
+            else:
+                messages, mode = conv.messages, "failed"
+        removed = conv.replace(messages)
+        self._compacted_turn = self.turns
+        if mode != "failed":
+            self.compactions += 1
+            self._counted = None
+            self._counted_wire_tokens = None
+        self.rec.event({"kind": "compaction", "number": number, "reason": reason, "mode": mode,
+                        "turn": self.turns, "tokens_before": before, "tokens_after": self._context_tokens(),
+                        "compact_at": self.compact_at, "context_window": settings.context_window,
+                        "summary": summary or None, "problem": problem, "attempts": attempts,
+                        "left_out_of_request": left_out, "usage": usage,
+                        "messages": [old_size, len(conv.messages)], "replies": len(groups),
+                        "pictures_removed": removed, "seconds": round(time.monotonic() - started, 2)})
+        return True
+
+    def _compaction_note(self, number: int, what: str) -> str:
+        where = f"reply {self.turns} of {self.s.max_turns}"
+        try:
+            step, limit = self.session.step, self.session.step_limit
+        except Exception:  # noqa: BLE001 - sessions without a step counter
+            step = limit = None
+        if step is not None:
+            where += f", step {step}" + (f" of {limit}" if limit else "")
+        return (f"[Context compaction {number}, after {where}: {what} The Python session with its variables, the "
+                "robot and the scene are as they were. Call robot.look() for current pictures.]")
 
     # -- cells -----------------------------------------------------------------------------------
     def _cell(self, code: str) -> str:
@@ -399,9 +537,10 @@ class Episode:
             "step": v.get("step"), "step_limit": v.get("step_limit"), "verdict": v,
             "end": self.end, "finish": self.finish,
             "turns": self.turns, "cells": self.cells, "robot_calls": self.robot_calls,
-            "tokens": self.tokens,
+            "tokens": self.tokens, "compactions": self.compactions,
             "pictures": {"shown": len(self.conv.pictures) if self.conv else 0,
-                         "dropped": self.conv.dropped if self.conv else 0},
+                         "dropped": self.conv.dropped if self.conv else 0,
+                         "compacted": self.conv.compacted if self.conv else 0},
             "seconds": round(time.monotonic() - self.t0, 1), "open_s": self.open_s,
             "gateway_lost_s": round(self._lost_seconds(), 1),
             "settings": self._settings_record(), "card": self.used,
@@ -429,6 +568,10 @@ class Episode:
         if self.gateway is not None:
             s["sent"] = self.gateway.settings()  # what every request carried
         return s
+
+
+def _replies(first: int, last: int) -> str:
+    return f"reply {first}" if first == last else f"replies {first} to {last}"
 
 
 def _clip(text: str) -> str:

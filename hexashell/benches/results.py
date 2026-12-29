@@ -334,10 +334,9 @@ class TaskInfo:
 
 @dataclass
 class VLA:
-    """A bounded Xiaomi XR1 attempt; only native environment success is success."""
+    """A bounded Xiaomi XR1 attempt and its agent-visible control outcome."""
     stop: str
     steps: int
-    success: bool
     operation: str
     instruction: str
     target: str | None = None
@@ -347,10 +346,6 @@ class VLA:
     cache_reset: bool = False
     notes: list[str] = field(default_factory=list)
     steps_left: int | None = None
-
-    @property
-    def ok(self) -> bool:
-        return self.success
 
     def __repr__(self):
         text = (f"Xiaomi VLA ({self.operation}): {self.stop}  {self.steps} steps{_left(self.steps_left)}"

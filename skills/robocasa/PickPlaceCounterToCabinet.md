@@ -24,7 +24,7 @@ Do not switch a door/fixture to native arc merely because its fingers closed or 
 
 1. Localize the object and open cabinet shelf, including floor, front edge, opening sides and shelf above. Choose a path with clearance for the whole object and fingers.
 2. Remeasure close, goto align to a graspable part; VLA pick with the actual object name. If intentionally gripping a hollow object's rim, use rim_pick at a visible edge instead.
-3. Verify identity/contact, VLA extraction and confirm co-motion. Goto carry to just outside the opening, preserving the hold and fitting the object's shape within the clear height/width.
+3. Inspect that the intended object moved with the fingers and cleared its support during VLA extraction. Use goto to carry it to just outside the opening, preserving the hold and fitting the object's shape within the clear height/width.
 4. Use VLA place for final insertion/release onto the shelf. Inspect that it is supported inside and free of the fingers, then goto withdraw straight along the entry path before changing height.
 
 ## Native geometric fallback and historical evidence

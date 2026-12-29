@@ -59,3 +59,19 @@ htmlcov/
 .DS_Store
 .idea/
 .vscode/
+# per-episode records, run logs and frozen code copies stay on the machines
+frozen/
+# this machine's paths (copy config/env.example.sh)
+# benchmark environments and data made by scripts/setup/, the SAM3 checkpoint
+*.pyc
+# leftovers of in-place script edits (scripts/*.new is written, then moved over the script)
+*.new
+# Machine-specific checkout notes and local result backups
+/ENVIRONMENT.md
+/result_backups/
+/backups/robocasa_composite_unseen_skills/
+# Local API credentials; keep configuration examples available to commit
+!.env.template
+/config/*.local.env
+/configs/*.local.env
+/monitor

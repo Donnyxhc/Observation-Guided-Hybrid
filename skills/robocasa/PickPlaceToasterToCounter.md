@@ -3,7 +3,7 @@
 ## Judging
 - Done when the slice rests on the plate (its centre over the plate) and the hand is well away
   from it, at once. Its pose and the toaster do not matter. Leave the lever alone: pushing it down
-  lowers the slice into the toaster. It fired in the lift after the release (9 eps).
+  lowers the slice into the toaster.
 
 ## Feat first-attempt flow
 
@@ -23,7 +23,7 @@ Do not switch a door/fixture to native arc merely because its fingers closed or 
 
 1. Localize the exposed bread slice, slot, destination plate and any cabinet over the toaster. Leave the toaster lever alone in this task.
 2. Goto align fingers across the slice: overhead only if clear, otherwise an observed front/oblique pre-grasp under the cabinet. `robot.run_vla('pick up the bread', operation='pick')`.
-3. Verify contact with the slice, inspect the completed VLA extraction along the slot and check co-motion before pulling back. Correct posture if the hand is wedged; do not drive while caught.
+3. Inspect the completed VLA extraction in fresh views. Check that the intended slice followed the fingers and cleared the slot before carrying it. Correct posture if the hand is wedged; do not drive while caught.
 4. Goto carry to an aligned pre-place above the plate; `robot.run_vla('place the bread on the plate', operation='place')`. Inspect actual support and retreat. Historical grip widths are fallback diagnostics, not proof of a VLA grasp.
 
 ## Native geometric fallback and historical evidence
@@ -73,6 +73,6 @@ and feat safety/review rules take precedence over historical recovery advice.
 ### Historical native step costs
 - Horizon 600. Successes 176-343 (9 eps); the failure ran out at 562.
 - No cabinet (3 eps, 176-194): hover 29-35, down 16-17, close 10, lift 23-37, carry 35-37,
-  lower 24-27, open 14, lift until success 14.
+  lower 24-27, open 14, withdrawal lift 14.
 - Cabinet (6 eps, 260-343): pitch-90 tries 40-190, tilted reach 20-45, close 10, blocked lift
   10-15, turn and rise 20-35, carry 24-35, turn and lower 20-40, open and lift 28-53.

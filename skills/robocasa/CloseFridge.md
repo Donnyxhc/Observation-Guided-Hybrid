@@ -54,8 +54,8 @@ and feat safety/review rules take precedence over historical recovery advice.
    a left-hinged door, the opposite sign for a right-hinged one, one `robot.goto` each:
    0.40/0.25 and 0.24/0.22 pitch 30 yaw -90; 0.18/0.0 pitch 25 yaw -60;
    0.08/-0.18 pitch 15 yaw -30; -0.02/-0.20 pitch 5 yaw -10.
-4. Leg 4 or 5 ending BLOCKED 8-15 cm short of the front = the door is on its stop: leave it
-   (2 eps ended a success with no more pushes on it). If leg 5 is NotExecuted, back the hand
+4. If leg 4 or 5 ends BLOCKED 8-15 cm short of the front, inspect whether the door is flush before
+   pushing again. If leg 5 is NotExecuted, back the hand
    12 cm, `robot.drive(forward=0.12)`, repeat leg 5 (1 ep).
 5. Second door: `robot.goto(by=(-0.20, 0, 0))`, then ONE drive back 0.1-0.35 and sideways to
    the second stance, then forward; no `robot.home()` (1 ep, 73 steps; with home 139-179, 3 eps).
