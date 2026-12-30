@@ -56,6 +56,9 @@ class CasaHost(ArmHost):
     public = PUBLIC
     cams = CAMS
     aliases = ALIASES
+    stereo_pair = P.STEREO_PAIR
+    stereo_carried = P.STEREO_CARRIED
+    stereo_floor_z = 0.0
     finger_stroke_m = FINGER_STROKE_M
     step_s = P.STEP_S
     unreachable_note = ("from here the arm cannot get there: drive the base closer (robot.drive), or ask for another "
@@ -179,7 +182,7 @@ class CasaHost(ArmHost):
             self.memory.review(tuple(self.scene.carried), reason="Monitor review: inspect and remeasure before use")
             self.scene.carried.clear()
             self.scene.by_hand.clear()
-        out = R.VLA(instruction=instruction, stop=res["stop"], steps=res["steps"], success=res["success"], operation=operation,
+        out = R.VLA(instruction=instruction, stop=res["stop"], steps=res["steps"], operation=operation,
                     target=target, monitor=res.get("monitor"), error=res.get("error"),
                     gripper_phase=res.get("gripper_phase"),
                     cache_reset=res.get("cache_reset", False), notes=res.get("notes", []), steps_left=self._left())

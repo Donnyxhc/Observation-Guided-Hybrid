@@ -1,8 +1,7 @@
 # CoffeeSetupMug
 ## Judging
 - Done when the mug stands under the outlet, centred to a few cm, and the hand has moved well
-  away from it. The spot: about 8 cm in front of the back wall under the outlet (prior tool). It
-  fires on the move away (29 eps).
+  away from it. The spot: about 8 cm in front of the back wall under the outlet (prior tool).
 
 ## Feat first-attempt flow
 
@@ -72,9 +71,9 @@ and feat safety/review rules take precedence over historical recovery advice.
 - BLOCKED farther or off the tray: turning in the bay placed 0 of 4; backing off at the pressed
   height pulled the mug out in 3 of 9 (5 eps). Rise 0.8 cm, back 4 cm along -x, go to the staging
   point, fix the cause (the handle's end: step 1; palm on a part left: step 2), slide (prior tool).
-- Released, not fired: measure it once, keep S, regrasp at roll 180, move it by the miss (2 eps,
+- If the released mug is visibly off centre, measure it once, keep S, regrasp at roll 180, move it by the miss (2 eps,
   188-239 steps). A new outlet pick there sent it 9.5 cm off (1 ep).
 - No level pose: from above at pitch 30-90, w under 7.6 cm, 4+ cm free over the rim (10 eps).
 ### Historical native step costs
-- Horizon 600, 40 replies. Clean: 204-262 steps, 7-12 replies (10 eps). All 7 losses ran out of
+- Horizon 600. Clean: 204-262 steps, 7-12 replies (10 eps). All 7 losses ran out of
   steps on detours (7 eps): joint-7 redo 62-104, robot.home() 51-116 (none won), re-placing 188-239.

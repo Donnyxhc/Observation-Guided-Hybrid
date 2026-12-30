@@ -1,14 +1,13 @@
 # HexaShell's agent settings for the benchmarks run by hexashell.benches.run (RoboCasa, ...).
-# Each benchmark sets its own limits first (RoboCasa: 40 replies for atomic tasks, 100 for composite
+# Each benchmark sets its own limits first (RoboCasa: 60 replies for atomic tasks, 100 for composite
 # ones, 2 h); the values here override them, HEXASHELL_<NAME> variables override these, and
 # --set NAME=VALUE overrides all.  Machine paths are not here: see hexashell/benches/run.py.
 
 # An OpenAI-compatible chat endpoint.  The key is read from api_key_file when it exists, else from
-# $OPENAI_API_KEY. Monitor receives a private host-to-simulator configuration;
-# credentials are not part of the agent's observations or recorded settings.
+# $OPENAI_API_KEY; it never reaches the process that runs the model's code nor the simulator.
 api_base: https://api.example.com/v1
 api_key_file: ~/.config/hexashell/api-key
-model: your-planner-model
+model: gpt-6.3-astra
 reasoning_effort: high
 max_tokens: 8192
 stream: true
@@ -16,11 +15,14 @@ stream: true
 skills: false
 
 nudges: 3
-# The planner's rolling image window.
-images_max: 20
-images_low: 14
+# the picture window: at most 30 images, trimmed to 20 when the limit is exceeded
+images_max: 30
+images_low: 20
 images_bytes_max: 10000000
 jpeg_quality: 90
+# compact near 90% of the model context window; 0 uses that default threshold
+context_window: 262144
+compact_limit: 0
 cell_cpu_s: 120
 cell_idle_s: 150
 cell_total_s: 1800

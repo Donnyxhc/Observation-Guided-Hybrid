@@ -68,7 +68,8 @@ and feat safety/review rules take precedence over historical recovery advice.
    -56, arc +30-35; then arc +15, or push straight in near the free edge, until BLOCKED (2 eps).
 7. START (<= 100): outer bottom-row key, blue-marked when zoomed (STOP red); press 10 cm out to
    1.5 cm past, pitch 0 (10 eps, other task), or 20-35 down below 1.30 m (2 eps; prior tool). Door
-   ajar: on, but no SUCCESS: push it shut, robot.wait(2), press the other key (2 eps).
+   ajar: inspect the gap and close the door fully. Recheck the panel and press the labelled START key
+   if activation is still needed.
 ### Historical native parameters
 - rim_pick closes on 1.1-3.4 cm; a gap narrowing up to 8 mm on the way is normal (scripted).
 ### Historical native failures and fixes

@@ -1,7 +1,7 @@
 # PickPlaceDrawerToCounter
 ## Judging
 - Done when the object rests on any counter (top, front, island) and the hand is well away from
-  it; it fired in the move away after release (13 eps).
+  it. Check that the object stays supported after withdrawal.
 
 ## Feat first-attempt flow
 

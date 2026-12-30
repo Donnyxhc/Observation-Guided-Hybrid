@@ -3,7 +3,7 @@
 - Done when both bowls are inside one level of the open wall cabinet (between a shelf and the
   one above; a little front overhang is fine), one sitting in the other, roughly centred on it,
   and the hand well away from both, at once.
-- Still running after the last release: a bowl fell out, leans or sits on a rim; or hand near.
+- After the last release, inspect that neither bowl tipped or caught on a rim and the hand is clear.
 
 ## Feat first-attempt flow
 

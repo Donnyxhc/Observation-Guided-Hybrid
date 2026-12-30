@@ -13,7 +13,7 @@ from typing import Any
 
 import httpx
 
-from .llm import Gateway, _lines, _out_of_credit, _sse_data, _whole
+from .llm import Gateway, TOO_LONG, _lines, _out_of_credit, _sse_data, _whole
 
 
 def to_responses(messages: list[dict]) -> list[dict]:
@@ -87,7 +87,9 @@ def _failure_result(event: dict[str, Any]) -> tuple[int, Any, str]:
         response = event
     error = event.get("error") or response.get("error")
     error = error if isinstance(error, dict) else event
-    if _out_of_credit(problem):
+    if TOO_LONG.search(problem):
+        status = 400
+    elif _out_of_credit(problem):
         status = 403
     elif (error.get("type") == "invalid_request_error"
           or error.get("code") in ("content_policy_violation", "content_filter")):
@@ -200,7 +202,7 @@ class ResponsesGateway(Gateway):
         settings.update(api="openai-responses", store=False)
         return settings
 
-    def body(self, messages, tools):
+    def body(self, messages, tools, tool_choice="auto"):
         body = {"model": self.model, "input": to_responses(messages), "store": False,
                 "include": ["reasoning.encrypted_content"]}
         if self.max_tokens:
@@ -210,7 +212,7 @@ class ResponsesGateway(Gateway):
         if tools:
             body["tools"] = [dict(type="function", **dict(tool["function"],
                              strict=tool["function"].get("strict", False))) for tool in tools]
-            body["tool_choice"] = "auto"
+            body["tool_choice"] = tool_choice
         if self.stream:
             body["stream"] = True
         return body

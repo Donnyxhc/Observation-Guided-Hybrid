@@ -5,6 +5,7 @@
 * ``result.json``      verdict, costs and settings (written at the end, rewritten if it changes)
 * ``prompt.md``        the system prompt and the task card as sent
 * ``transcript.json``  the conversation, pictures replaced by their files
+* ``transcript_before_compaction_N.json``  the conversation before context compaction N
 * ``cells.jsonl``      one line per cell: code, output, error, time, robot calls, steps
 * ``cells/NNN.py``     the code of each cell, for reading
 * ``events.jsonl``     requests to the model, motions, pictures dropped, nudges ...

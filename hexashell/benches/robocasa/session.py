@@ -112,7 +112,7 @@ class CasaSession(ArmSession):
                  f"Instruction (from the benchmark; it is authoritative): {f.get('instruction')!r}",
                  f"Task: {self.task} (RoboCasa)",
                  f"Step budget: {horizon} steps ({horizon * P.STEP_S:.0f} s of simulated time) for the whole episode "
-                 f"(used so far: {self.step or 0}). The episode ends by itself the moment the task is done.",
+                 f"(used so far: {self.step or 0}).",
                  f"Start pose of the hand (robot.home() returns to it): grasp point ({xyz}), pitch {p} yaw {y} "
                  f"roll {r}, gripper opening {opening:.2f}.",
                  "The base starts at (0, 0) heading 0: the start frame has its origin on the floor under the base, "

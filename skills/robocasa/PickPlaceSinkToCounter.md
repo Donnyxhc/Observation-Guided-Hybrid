@@ -2,8 +2,8 @@
 
 ## Judging
 - Done when the food rests on the plate (its centre over the plate), the plate still on the
-  counter by the sink, and the hand well away from the food, at once. It fired in the moves after
-  the release (9 eps).
+  counter by the sink, and the hand well away from the food. Check that the food stays on the
+  plate after withdrawing.
 
 ## Feat first-attempt flow
 

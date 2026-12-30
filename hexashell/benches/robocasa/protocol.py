@@ -28,6 +28,12 @@ ROBOT = "PandaOmron"
 #: our camera name -> MuJoCo camera
 CAMERAS = {"left": "robot0_agentview_left", "right": "robot0_agentview_right", "wrist": "robot0_eye_in_hand"}
 IMAGE_SIZE = 512
+# There is no usable depth-camera feed in this setup. RGB stereo supplies depth on the episode side.
+DEPTH_CAMERA = False
+# RoboCasa supplies RGB only. The episode side estimates depth from the two agent-view cameras and
+# carries the measured points into the wrist view.
+STEREO_PAIR = ("left", "right")
+STEREO_CARRIED = ("wrist",)
 
 #: task set -> (task, official horizon in steps)
 TASKS: dict[str, tuple[tuple[str, int], ...]] = {
@@ -83,7 +89,7 @@ UNBUILDABLE: dict[str, tuple[tuple[int, ...], ...]] = {
 }
 
 #: replies of the model per episode, by task set (the step budget is the official horizon)
-REPLIES = {"atomic_seen": 40, "composite_seen": 100, "composite_unseen": 100}
+REPLIES = {"atomic_seen": 60, "composite_seen": 100, "composite_unseen": 100}
 #: wall-clock budget of an episode (s)
 EPISODE_S = 7200.0
 

@@ -54,7 +54,7 @@ and feat safety/review rules take precedence over historical recovery advice.
    the pot's centre and 10-14 cm above the rim; the end ahead of the hand goes down and forward
    (5 eps). Then lower 2-4 cm at a time to rim height (up to 4 cm under it in a deep pot), with a
    3-6 cm stroke forward and back or sideways after each lower, the hand 3-13 cm nearer than the
-   centre. Success fired 2-10 moves after the turn (5 eps).
+   centre. Inspect that both vegetables move and remain in the pot during the strokes.
 
 ### Historical native parameters
 - Pitch 45 from the far side puts the end BEHIND the hand down and back: success in a 9 cm deep
@@ -74,6 +74,6 @@ and feat safety/review rules take precedence over historical recovery advice.
 
 ### Historical native step costs
 - Horizon 2400. Successes took 748-1961 steps (7 eps, median 903). Vegetables in by 370-770;
-  spatula held by 500-770 (6 eps), 1656 once; hold to success 60-260 at pitch 125-140 (5 eps).
+  spatula held by 500-770 (6 eps), 1656 once; past stirring stages used 60-260 steps at pitch 125-140 (5 eps).
 - The big costs: retried spatula closes (~1200, 2 eps), slipped vegetables (~100 each), BLOCKED
   poses and drives (~500, 3 eps). Not held by ~1000: use the fixes above, not the same close.

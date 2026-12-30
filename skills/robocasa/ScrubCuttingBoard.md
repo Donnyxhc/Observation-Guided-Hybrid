@@ -5,8 +5,8 @@
   board, then let go with the hand pulled back from it, at once. So: stroke, open, pull back.
 - One 10 cm stroke was not enough (1 ep): plan 15-20 cm. Pressing in place, harder or longer,
   added nothing (1 ep). Where the sponge ends up does not matter.
-- Released, hand pulled back, still running: the strokes were too short, or the hold too loose.
-  Regrasp and stroke a new stretch (untested).
+- If you saw the sponge slip or lift off the board during short strokes, regrasp and scrub a new
+  stretch (untested).
 
 ## Feat first-attempt flow
 
@@ -53,7 +53,7 @@ and feat safety/review rules take precedence over historical recovery advice.
    descend until the hand stops on the board ("short of target"): call that height h.
 4. Stroke at pitch 45 to z = h - 0.009: one `goto` 15-20 cm along the long side, staying on the
    board; then a 6-8 cm leg back or sideways (strokes over 10 cm untested).
-5. `robot.gripper('open')`, then `robot.goto(by=(-0.15, 0, 0.15))`: success should fire there.
+5. Open with `robot.gripper('open')`, then withdraw with `robot.goto(by=(-0.15, 0, 0.15))`.
 
 ### Historical native parameters
 - Sponge 9 x 5.5 x 1.0-1.3 cm. Grasp point 0.3-0.4 cm below its measured top: 6.0 cm, held (2/2).

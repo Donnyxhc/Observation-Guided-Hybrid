@@ -21,8 +21,8 @@ CAMERAS = ('robot0_agentview_left', 'robot0_eye_in_hand', 'robot0_agentview_righ
 STATE = (('robot0_base_to_eef_pos', 3), ('robot0_base_to_eef_quat', 4),
          ('robot0_base_pos', 3), ('robot0_base_quat', 4), ('robot0_gripper_qpos', 2))
 OPERATIONS = ('arc', 'push_arc', 'rim_pick', 'pick', 'place')
-DEFAULT_ENDPOINT = '127.0.0.1:50051'
-DEFAULT_POLICY_ROOT = str(Path(__file__).resolve().parents[3] / 'third_party/lerobot_distributed')
+DEFAULT_ENDPOINT = '10.6.20.73:31528'
+DEFAULT_POLICY_ROOT = '/home/qg/data/python_project/brain/tmp/lerobot/lerobot_distributed'
 
 
 def monitor_mode(instruction, operation):

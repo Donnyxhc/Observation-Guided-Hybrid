@@ -2,7 +2,7 @@
 ## Judging
 - Done once, with the water running, the spout has been straight, swung well to the robot's left
   and well to its right (swing it far, 40 degrees or so each way), in any order. Keep the water
-  running through the swings. Still running: a side not far enough, or water off.
+  running through the swings. Use fresh views to check the stream and the spout's travel to each side.
 - Water on = the lever stick tipped well over to the robot's RIGHT; it stays on through the
   swings, and a swing through straight counts as straight too (4 eps).
 

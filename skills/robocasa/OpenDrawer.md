@@ -1,11 +1,12 @@
 # OpenDrawer
 ## Judging
-- The drawer pulled well out, about half its depth or more; further is fine, no release needed.
-  Still running: not out far enough.
+- Pull the drawer well out, about half its depth or more. Check how far it extends in fresh views.
 - "left drawer" / "right drawer" = the top drawer right beside the base on that side, its bar
   centred on its front, a little ahead (20 eps). Not the drawer or oven straight ahead, nor the
   next drawer along.
 ## Flow
+Before motion, use robot.localize_initial on the drawer identified in the instruction.
+
 1. Free: `robot.measure(('left', (x, y)))` (the drawer's side) pointing at the bar: a horizontal
    bar 0.11-0.21 m long (16 eps). Wider or flat = it grew into the front or the counter: point
    again or use `robot.to_world` on the bar (5 eps). Call its centre bx, by, bz.
@@ -20,8 +21,8 @@
    (prior tool, 84 of 90 clear).
 5. Straight in: `robot.goto(c, pitch=p, yaw=0, roll=r)`. Ending 0-3 cm short with the fingertips
    on the drawer front is normal (prior tool, 59 of 88). `robot.gripper('close')`; check holding.
-6. Pull with the base: `robot.drive(forward=-0.30)`, then `robot.drive(forward=-0.15)`. Success
-   came during the first or the second drive (12 eps).
+6. Pull with the base: `robot.drive(forward=-0.30)`, then inspect the extension. If more pull
+   is needed and the grip remains stable, use `robot.drive(forward=-0.15)`.
 ## Verified parameters
 - Pitch 0-10, roll +-90, the bar fully between the pads: held 1.2-1.6 cm, the gap did not shrink
   in the pull (3 eps, all successes; there the bar was straight ahead, 0.49-0.62 m).

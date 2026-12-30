@@ -76,5 +76,5 @@ and feat safety/review rules take precedence over historical recovery advice.
   (1 ep). `robot.home()` near the jar: BLOCKED or threw the lid down (4 eps); use `robot.goto`.
 
 ### Historical native step costs
-- Successes 286-564 of 900 steps, 9-33 of 40 replies (6 eps); two failures ran out of replies
+- Successes 286-564 of 900 steps, 9-33 replies (6 eps); two failures hit the old 40-reply cap
   (2 eps): one stage per cell. Slow lowering costs 1 step per mm plus ~30 (3 eps).

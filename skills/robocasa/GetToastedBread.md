@@ -6,8 +6,8 @@
 - Once it has popped up, the slice on the plate, well inside its rim, let go, the hand well away
   from it.
 - Clue: while on, the slice sinks till its top is about level with the toaster's top; still well
-  out right after the press = not started. Still running at the end: off the plate, or the hand
-  still near it.
+  out right after the press suggests it did not start. After placement, check that the slice is
+  supported inside the plate's rim and the hand has cleared it.
 
 ## Feat first-attempt flow
 
@@ -27,7 +27,7 @@ Do not switch a door/fixture to native arc merely because its fingers closed or 
 
 1. Localize slice, the correct toaster lever and destination plate. Native straight pressing of the lever and wait/look checks remain appropriate: verify the slice sinks, then pops up before grasping.
 2. Inspect overhead cabinet clearance. Goto align the fingers across the exposed slice from a clear front/oblique approach when overhead space is blocked.
-3. `robot.run_vla('pick up the toasted bread', operation='pick')`. Verify contact with the slice; VLA extraction along the slot, then confirm it follows before pulling back or driving.
+3. `robot.run_vla('pick up the toasted bread', operation='pick')`. Inspect that the intended slice followed the fingers during VLA extraction and cleared the slot before carrying it.
 4. Goto/drive carry to an aligned pre-place above the plate; `robot.run_vla('place the bread on the plate', operation='place')`. Inspect support inside the rim and retreat. Do not confuse a lever press with a hinged push_arc stage.
 
 ## Native geometric fallback and historical evidence

@@ -1,12 +1,13 @@
 # TurnOnMicrowave
 
 ## Judging
-- Done when START has been pressed and the hand has then backed well away from it. A light press
-  was enough; success came while backing away (11 eps).
+- Press START lightly, back the hand away and inspect the microwave from a clear view.
 - STOP turns it off again; leave the door as it is. The object inside does not matter.
-- Still running after a straight 20 cm retreat: START was missed, or STOP was pressed.
+- If there is no visible sign of activation after retreat, recheck the button labels and aim.
 
 ## Flow
+Before motion, use robot.localize_initial on the microwave and its control panel from the initial views.
+
 1. Priors: the robot stands close to the front. The buttons are flush with the front, low on the
    right-hand control panel, small (a few cm) and close together. START is left of
    STOP on most models, right of it on some, and the two are stacked on others.
@@ -20,7 +21,7 @@
    point. It matched within 3 mm (8 eps), or moved START 3.4-5 cm sideways (2 eps).
 6. Press: `robot.goto((x + 0.015, y, z))`. "Short of target" ~1 cm before the face is normal
    (8 eps); BLOCKED 4-5.5 cm short also counted as a touch (2 eps).
-7. Retreat: `robot.goto(by=(-0.20, 0, 0))`; success fired on the way (10 eps).
+7. Retreat with `robot.goto(by=(-0.20, 0, 0))` and inspect the microwave.
 
 ## Verified parameters
 - Closed gripper, pitch 0, yaw 0, roll 0, square to the panel from the start pose; pre-press 10 cm

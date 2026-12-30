@@ -6,7 +6,6 @@
   and the plate do not matter.
 - The measured 'pan' includes its handle: its centre lies several cm toward the handle; aim at
   the bowl floor's middle instead (step 2).
-- Success fired on the lift or the move away after the open (10 eps).
 
 ## Feat first-attempt flow
 

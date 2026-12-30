@@ -1,7 +1,7 @@
 # CloseToasterOvenDoor
 
 ## Judging
-- Shut = pushed fully closed; the oven then holds it and the episode ends.
+- Check that the door is fully closed and stays shut when the hand withdraws.
 - Hinged at its bottom front edge a few cm above the counter, it starts open, nearly flat, its free
   edge (dark bar) low. Only the frame is solid in depth, not the glass (prior tool).
 - Do not grip the edge: grips on it slipped out in 24 of 41, and each of the 3 failures at the

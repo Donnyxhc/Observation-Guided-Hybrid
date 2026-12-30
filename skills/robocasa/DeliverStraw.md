@@ -2,7 +2,7 @@
 
 ## Judging
 - Done when the straw touches the glass cup while the hand, after the release, is well away from
-  the straw. The drawer does not matter. Still running: not touching yet.
+  the straw. Inspect its position relative to the glass after withdrawing. The drawer does not matter.
 - **A straw dropped on the floor is lost** (too low to grasp): 2/2 eps ended so, ~1570 steps left.
 
 ## Feat first-attempt flow
@@ -25,7 +25,7 @@ Do not switch a door/fixture to native arc merely because its fingers closed or 
 2. Open the sliding drawer with the native straight pull below, then release its handle. Do not label a straight drawer pull as arc/rim_pick.
 3. Remeasure both straw ends and drawer floor from the wrist; goto align across the straw near its full-length midpoint. `robot.run_vla('pick up the straw', operation='pick')`.
 4. Verify the correct straw and that it stays level during a short VLA extraction; keep the hold stable during goto/drive transport with few turns.
-5. Align the held straw over the glass mouth at a measured pre-place; `robot.run_vla('place the straw in the glass', operation='place')`. Inspect actual straw/glass contact, then retreat; release alone is not success.
+5. Align the held straw over the glass mouth at a measured pre-place. Use `robot.run_vla('place the straw in the glass', operation='place')`. Look for the straw resting against or in the glass, then retreat.
 
 ## Native geometric fallback and historical evidence
 

@@ -63,7 +63,7 @@ class Robot:
         it is not appended to the Xiaomi instruction or matched with hidden identities.
         max_steps is 1..320 native control steps (also bounded by the episode).
         base_clip clips base/torso commands; 0 locks them, None allows full commands.
-        Returns VLA (.stop, .steps, .success, .error). A cap is not completion.
+        Returns VLA (.stop, .steps, .error). A cap is not completion.
         Returns .monitor evidence/verdict/usage; visual estimates are not contact truth.
         Check fresh views, recover posture, then explicitly use the geometric fallback
         if VLA made no useful progress. No blind retries or automatic fallback.

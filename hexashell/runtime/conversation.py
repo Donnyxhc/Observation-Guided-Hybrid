@@ -11,6 +11,9 @@ prefix of the conversation is invalidated less often.
 Claude's thinking blocks (kept in a reply's ``_blocks``) are bound to everything before them, and
 the API refuses one sent back after an earlier message changed.  So when pictures are dropped, the
 replies after the first changed message lose their thinking blocks; their text and tool calls stay.
+
+When the context window fills, compaction keeps the system prompt and task card and replaces the remaining
+conversation with a summary or the newest replies.
 """
 
 from __future__ import annotations
@@ -58,6 +61,8 @@ class Conversation:
         self._count = 0
         self.dropped = 0
         self.thinking_cleared = 0  # thinking blocks left out because pictures before them were dropped
+        self.head = 1  # the system prompt and, once set by the episode, the task card
+        self.compacted = 0  # pictures removed from the live conversation by compaction
 
     # -- building ----------------------------------------------------------------------------------
     def picture(self, image: np.ndarray, caption: str, *, pinned: bool = False, kind: str = "look") -> Picture:
@@ -136,6 +141,17 @@ class Conversation:
             self.thinking_cleared += self._clear_thinking(after=first)
             self.dropped += len(drop)
         return drop
+
+    def replace(self, messages: list[dict[str, Any]]) -> list[int]:
+        """Replace the conversation during compaction and return pictures removed from its live history."""
+        live = [part["_picture"] for message in messages if isinstance(message.get("content"), list)
+                for part in message["content"] if "_picture" in part]
+        kept = set(live)
+        gone = [number for number in self._live if number not in kept]
+        self.messages = list(messages)
+        self._live = live
+        self.compacted += len(gone)
+        return gone
 
     def _clear_thinking(self, after: int) -> int:
         """Leave out the thinking blocks of the replies after message ``after``; how many there were."""

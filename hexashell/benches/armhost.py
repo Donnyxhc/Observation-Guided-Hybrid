@@ -190,6 +190,11 @@ class ArmHost:
     #: door's handle), goes at that speed while the earlier arcs about the same line that kept hold of it have turned
     #: it less than that far (the start of a door's swing; None: at the arm's own)
     held_arc: tuple[float, float, float] | None = None
+    #: a benchmark whose cameras give no depth: the pair to match and views that receive the measured points
+    stereo_pair: tuple[str, str] | None = None
+    stereo_carried: tuple[str, ...] = ()
+    #: known floor height in the world frame, used to discard impossible matches
+    stereo_floor_z: float | None = None
 
     def __init__(self, session, opened: dict, *, scene=None, log: Callable[[dict], None] | None = None,
                  attach: Callable[[str, np.ndarray, str], None] | None = None,
@@ -690,18 +695,38 @@ class ArmHost:
         step = self.session.step
         if self._views is None or self._views[0] != step:
             obs = self._call("observe", cams=list(self.cams), robot_mask=True)["obs"]
-            views = {}
+            cameras, robots = {}, {}
             for cam, image in obs["images"].items():
                 c = obs["cameras"][cam]
-                camera = Camera(cam, float(c["focal"]), np.asarray(c["pose"], float), int(c["width"]),
-                                int(c["height"]))
+                cameras[cam] = Camera(cam, float(c["focal"]), np.asarray(c["pose"], float), int(c["width"]),
+                                      int(c["height"]))
                 robot = obs["robot"].get(cam)
-                if robot is None:
-                    robot = np.zeros(image.shape[:2], bool)
-                views[cam] = DepthView(cam, image, obs["depth"][cam], camera, np.asarray(robot, bool),
-                                       step=int(obs["step"]))
+                robots[cam] = np.zeros(image.shape[:2], bool) if robot is None else np.asarray(robot, bool)
+            depths = dict(obs.get("depth") or {})
+            matched = [cam for cam in obs["images"] if cam not in depths]
+            if matched:
+                depths = {**self._estimated_depth(obs["images"], cameras, robots,
+                                                  obs.get("robot_nearest") or None), **depths}
+            views = {}
+            for cam, image in obs["images"].items():
+                depth = depths.get(cam)
+                if depth is None:
+                    depth = np.full(image.shape[:2], np.nan, np.float32)
+                views[cam] = DepthView(cam, image, depth, cameras[cam], robots[cam], step=int(obs["step"]),
+                                       matched=cam in matched,
+                                       carried=cam in matched and cam in self.stereo_carried)
             self._views = (step, views)
         return self._views[1]
+
+    def _estimated_depth(self, images: dict, cameras: dict, robots: dict,
+                         robot_nearest: dict | None = None) -> dict[str, np.ndarray]:
+        """Estimate depth from RGB for benchmarks without depth cameras."""
+        if self.stereo_pair is None:
+            raise RuntimeError("the simulator gave no depth pictures and this benchmark has no stereo pair")
+        from ..vision import stereo
+
+        return stereo.estimate(images, cameras, self.stereo_pair, self.stereo_carried, hidden=robots,
+                               floor=self.stereo_floor_z, hidden_nearest=robot_nearest)
 
     def pictures(self) -> dict[str, np.ndarray]:
         return {cam: v.image for cam, v in self.views().items()}
